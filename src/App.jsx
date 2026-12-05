@@ -1,11 +1,11 @@
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Skills from "./components/Skills";
-import Projects from "./components/Projects";
 import Home from "./components/Home";
-import SectionHeader from "./components/SectionHeader";
+import Projects from "./components/Projects";
+import Skills from "./components/Skills";
 import SideBorders from "./components/SideBorders";
+import BlueprintGrid from "./components/BlueprintGrid";
 
 const Contacts = lazy(() => import("./components/Contacts"));
 const Footer = lazy(() => import("./components/Footer"));
@@ -15,142 +15,137 @@ function AppContent({ darkMode, setDarkMode }) {
   const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
-    const events = (e) => {
-      if (e.shiftKey && !e.repeat) {
+    const onKeyDown = (e) => {
+      if (e.shiftKey && !e.repeat && !["INPUT", "TEXTAREA"].includes(e.target?.tagName)) {
         switch (e.key.toLowerCase()) {
           case "m":
             setDarkMode((prev) => !prev);
             break;
           case "h":
-            window.location.href = "#home";
+            window.location.hash = "#home";
             break;
           case "s":
-            window.location.href = "#skills";
+            window.location.hash = "#skills";
             break;
           case "p":
-            window.location.href = "#projects";
+            window.location.hash = "#projects";
             break;
           case "c":
-            window.location.href = "#contacts";
+            window.location.hash = "#contacts";
             break;
           default:
             break;
         }
       }
     };
-    addEventListener("keydown", events);
-    return () => removeEventListener("keydown", events);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [setDarkMode]);
 
   useEffect(() => {
-    const sections = ["home", "skills", "projects", "contacts"];
-    
-    const observerOptions = {
-      root: null, // Viewport
-      rootMargin: "-30% 0px -40% 0px", // Trigger when section is centered
-      threshold: 0
-    };
+    const sections = ["home", "projects", "skills", "contacts"];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: "-30% 0px -45% 0px",
+        threshold: 0,
+      }
+    );
 
-    const observerCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
-
-    sections.forEach((sectionId) => {
-      const section = document.getElementById(sectionId);
-      if (section) observer.observe(section);
+    sections.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div
-      className={`myDiv hide-scrollbar transition-colors duration-500 min-h-screen overflow-y-auto scroll-smooth flex flex-col border-x-8 border-black relative ${
-        darkMode ? "text-slate-100" : "text-slate-900"
-      }`}
-    >
-      {/* Light Background Layer */}
-      <div 
-        className="absolute inset-0 pointer-events-none transition-opacity duration-700 ease-in-out -z-10"
-        style={{
-          opacity: darkMode ? 0 : 1,
-          backgroundImage: `linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px)`,
-          backgroundSize: '24px 24px, 24px 24px',
-          backgroundColor: '#fcfbf4'
-        }}
-      />
-      {/* Dark Background Layer */}
-      <div 
-        className="absolute inset-0 pointer-events-none transition-opacity duration-700 ease-in-out -z-10"
-        style={{
-          opacity: darkMode ? 1 : 0,
-          background: `radial-gradient(circle at 30% 20%, rgba(99, 102, 241, 0.09) 0%, transparent 55%), radial-gradient(circle at 70% 80%, rgba(236, 72, 153, 0.06) 0%, transparent 50%), #070913`
-        }}
+    <div className="relative min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col">
+      <BlueprintGrid darkMode={darkMode} />
+      <SideBorders />
+      <Navbar
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+        activeSection={activeSection}
       />
 
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} activeSection={activeSection} />
-
-      <main className="relative z-10 flex flex-col lg:mx-32">
-        <div id="left-border-line" className="hidden lg:block absolute left-20 top-0 h-full w-8 border-l-2 border-r-2 border-black dark:border-gray-600 opacity-60 dark:opacity-40" style={{backgroundImage: "repeating-linear-gradient(45deg, gray 0px, gray 1px, transparent 0px, transparent 6px)", backgroundSize: "100% 100%", color: "black"}} />
-        <SideBorders side="left" darkMode={darkMode} targetId="left-border-line" activeSection={activeSection} />
-
-        <div id="right-border-line" className="hidden lg:block absolute right-20 top-0 h-full w-8 border-l-2 border-r-2 border-black dark:border-gray-600 opacity-60 dark:opacity-40" style={{backgroundImage: "repeating-linear-gradient(45deg, gray 0px, gray 1px, transparent 0px, transparent 6px)", backgroundSize: "100% 100%", color: "black"}} />
-        <SideBorders side="right" darkMode={darkMode} targetId="right-border-line" activeSection={activeSection} />
-        
-        <section id="home" className="snap-start flex flex-col items-center justify-center gap-6 pt-12 md:pt-0 min-h-[85vh]">
-          <Home darkMode={darkMode} />
-        </section>
-        <section id="skills" className="snap-start flex flex-col items-center justify-center gap-6 py-12 md:py-16">
-          <SectionHeader title="Skills" darkMode={darkMode} />
-          <Skills darkMode={darkMode} />
-        </section>
-        <section id="projects" className="snap-start flex flex-col items-center justify-center gap-6 py-12 md:py-16">
-          <SectionHeader title="Projects" darkMode={darkMode} />
-          <Projects darkMode={darkMode} />
-        </section>
-        <section id="contacts" className="snap-start flex flex-col items-center justify-center gap-6 py-12 md:py-16 mb-12 md:mb-0">
-          <SectionHeader title="Contact" darkMode={darkMode} />
-          <Suspense fallback={<div className="h-48 w-full flex items-center justify-center text-sm opacity-50 font-mono">Loading form...</div>}>
-            <Contacts darkMode={darkMode} />
-          </Suspense>
-        </section>
-        <Suspense fallback={<div className="h-20 w-full" />}>
-        <Footer darkMode={darkMode} />
-      </Suspense>
+      <main className="relative z-10 flex-1">
+        <Home />
+        <Projects darkMode={darkMode} />
+        <Skills />
+        <div className="relative">
+          <div className="sticky top-16 sm:top-20 z-10">
+            <Suspense
+              fallback={
+                <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-sm font-mono text-[var(--muted)]">
+                  Loading contact form...
+                </div>
+              }
+            >
+              <Contacts />
+            </Suspense>
+          </div>
+          <div className="relative z-20">
+            <Suspense fallback={<div className="h-24 w-full" />}>
+              <Footer darkMode={darkMode} />
+            </Suspense>
+          </div>
+        </div>
       </main>
     </div>
   );
 }
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem("theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add("dark");
+      document.documentElement.style.colorScheme = "dark";
     } else {
       document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "light";
+    }
+    try {
+      localStorage.setItem("theme", darkMode ? "dark" : "light");
+    } catch {
+      // ignore storage errors
     }
   }, [darkMode]);
 
   return (
     <Router>
-      <Suspense fallback={
-        <div className={`h-screen w-screen flex items-center justify-center text-sm font-mono transition-colors duration-500 ${
-          darkMode ? 'bg-[#070913] text-white/50' : 'bg-[#fcfbf4] text-black/50'
-        }`}>
-          Loading case study...
-        </div>
-      }>
+      <Suspense
+        fallback={
+          <div className="h-screen w-screen flex items-center justify-center bg-[var(--bg)] text-[var(--muted)] text-sm font-mono">
+            Loading...
+          </div>
+        }
+      >
         <Routes>
-          <Route path="/" element={<AppContent darkMode={darkMode} setDarkMode={setDarkMode} />} />
-          <Route path="/projects/:slug" element={<ProjectDetail darkMode={darkMode} setDarkMode={setDarkMode} />} />
+          <Route
+            path="/"
+            element={<AppContent darkMode={darkMode} setDarkMode={setDarkMode} />}
+          />
+          <Route
+            path="/projects/:slug"
+            element={<ProjectDetail darkMode={darkMode} setDarkMode={setDarkMode} />}
+          />
         </Routes>
       </Suspense>
     </Router>

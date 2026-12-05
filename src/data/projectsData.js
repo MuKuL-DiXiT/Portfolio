@@ -1,5 +1,34 @@
 export const projectsData = [
   {
+    slug: "agenticrail",
+    title: "agenticRail",
+    tagline: "Autonomous Commerce Rail Where Machines Trade",
+    overview: "agenticRail is an autonomous commerce rail where buyer agents negotiate, enforce budgets, and settle virtual assets with merchant agents in milliseconds. It pairs LLM reasoning and RAG context retrieval with an event-driven agentic runtime.",
+    architecture: "The platform combines a React + TypeScript protocol floor UI with Node.js and Python agentic services. Buyer and merchant agents run autonomous negotiation loops backed by LLM inference and RAG memory, enforcing strict budget locks before settling virtual asset transactions.",
+    features: [
+      "Autonomous buyer and merchant agent negotiation protocol.",
+      "Real-time budget lock and spending-policy enforcement.",
+      "Millisecond virtual asset settlement across agent channels.",
+      "LLM and RAG-backed contextual decisioning for agents.",
+      "Interactive protocol floor UI with live telemetry."
+    ],
+    techStack: [
+      { name: "LLM", description: "Drives autonomous negotiation, offer evaluation, and structured agent reasoning." },
+      { name: "RAG", description: "Retrieves merchant catalog, pricing history, and policy context for grounded agent decisions." },
+      { name: "Agentic AI", description: "Coordinates multi-agent buyer/merchant workflows with autonomous state transitions." },
+      { name: "Node.js", description: "Powers the real-time orchestration rail, protocol channels, and settlement APIs." },
+      { name: "TypeScript", description: "Provides end-to-end type safety across protocol messages, agent states, and UI components." },
+      { name: "Python", description: "Runs LLM/RAG pipelines and agentic reasoning services." },
+      { name: "React", description: "Renders the interactive protocol floor, live deal telemetry, and agent controls." }
+    ],
+    challenges: "Coordinating low-latency multi-agent negotiations while guaranteeing strict budget locks and deterministic settlement states without race conditions.",
+    outcomes: "Delivered a responsive autonomous trading floor capable of sub-second agent negotiation and virtual asset settlement.",
+    links: {
+      live: "https://agentic-rail-frontend-ut37.vercel.app/"
+    },
+    featured: true
+  },
+  {
     slug: "futures-hope",
     title: "Future's Hope",
     tagline: "Community-driven Environmental and Social Impact Platform",
@@ -121,59 +150,6 @@ services:
     links: {
       repo: "https://github.com/mukul-dixit/smartEye",
       live: "https://github.com/mukul-dixit/smartEye"
-    },
-    featured: false
-  },
-  {
-    slug: "stockery",
-    title: "Stockery",
-    tagline: "Interactive Stock Market Visualizer & Trend Analyzer",
-    overview: "Stockery is a data visualization and analytics dashboard that parses stock metrics directly from Yahoo Finance. By utilizing comparative charts, custom period selection, and analytical metrics overlays, the dashboard helps traders and investors spot trends, calculate moving averages, and monitor market volatility markers efficiently.",
-    architecture: "Stockery utilizes a client-server analytical model. The frontend layout is built with Streamlit, which re-renders on user input triggers. Financial data is queried dynamically using the Yahoo Finance API (yfinance). Data is compiled and filtered via Pandas, and visual components are compiled into vector-based charts using the Plotly rendering library.",
-    features: [
-      "Real-time ticker search and profile fetching via the Yahoo Finance API interface.",
-      "Interactive time-series charts presenting open, close, and average trading ranges.",
-      "Selectable statistical metric overlays including SMA, EMA, and Bollinger Bands volatility markers.",
-      "Stock comparison tool allowing side-by-side overlay of two ticker assets.",
-      "Clean theme selections providing customizable visual layouts for dark and light presentations."
-    ],
-    techStack: [
-      { name: "Pandas", description: "Performs tabular financial operations, date alignments, moving averages, and volatility statistics." },
-      { name: "Streamlit", description: "A Python framework used for creating clean interactive dashboards with minimal visual configuration." },
-      { name: "Plotly", description: "Generates high-performance interactive charts offering zoom, tooltips, and image exports." },
-      { name: "Yahoo Finance", description: "An API connector package providing reliable real-time and historical stock market data access." }
-    ],
-    challenges: "Generating graphs with thousands of time-series data points across multiple stock comparisons led to browser rendering lags and slow loading times.",
-    outcomes: "Optimized Pandas calculations to downsample raw historic data dynamically based on the selected date window, accelerating graph rendering times by 5x.",
-    links: {
-      repo: "https://github.com/MuKuL-DiXiT/Stockery",
-      live: "https://stockery.streamlit.app"
-    },
-    featured: false
-  },
-  {
-    slug: "money-mint",
-    title: "Money Mint",
-    tagline: "Minimalist Expense Tracker and Budget Planner",
-    overview: "Money Mint is a budget dashboard that helps users monitor their transactions, define category caps, and track their expenses in real-time. Designed with a minimalist pocket accountant approach, the tool simplifies accounting operations, offering clean visualizations and quick entry forms to keep tracking easy.",
-    architecture: "Money Mint is designed as a single-page serverless React application connected to Google Firebase services. User authentication and database requests are handled directly by Firebase Web SDK methods. Transaction documents are updated in a Firestore database, with changes synced instantly to the local client state using real-time database listeners.",
-    features: [
-      "Real-time expense syncing and persistence powered by a Firebase Firestore backend.",
-      "Minimalist transaction entry form enabling single-click updates.",
-      "Dynamic visual analytics mapping spending distributions across categories.",
-      "Account budgeting tools providing indicators for category spending caps.",
-      "Secure user registration and dashboard protection utilizing Firebase Auth."
-    ],
-    techStack: [
-      { name: "React", description: "Powers the application interface using custom hooks, dynamic rendering, and list components." },
-      { name: "Firebase", description: "Serves as the serverless backend hosting authentication and Firestore database storage." },
-      { name: "Tailwind CSS", description: "Styles the user interface, ensuring glassmorphism controls and responsive flex grids." }
-    ],
-    challenges: "Updating lists immediately and maintaining network reliability during poor internet connections caused transaction entries to fail silently.",
-    outcomes: "Enabled Firestore offline persistence and optimistic UI updates, ensuring client inputs are saved locally first and synced to the cloud upon restoration.",
-    links: {
-      repo: "https://github.com/MuKuL-DiXiT/Portfolio.git",
-      live: "https://money-mint-ten.vercel.app/"
     },
     featured: false
   }

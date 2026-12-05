@@ -1,223 +1,272 @@
-import { useEffect, useState, useRef, memo } from 'react';
-import { Briefcase } from 'lucide-react';
-import { SiLeetcode, SiGithub, SiLinkedin, SiFiles } from 'react-icons/si';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { memo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Mail, FileText, Terminal } from "lucide-react";
+import { SiGithub, SiLeetcode, SiLinkedin } from "react-icons/si";
 
-gsap.registerPlugin(ScrollTrigger);
+const RESUME_URL =
+  "https://drive.google.com/file/d/1D7b3u4VSSMieN9m3rQXXAJ82SuZQh6MS/view?usp=sharing";
 
 const socialLinks = [
-    { url: "https://github.com/MuKuL-DiXiT", icon: SiGithub, hoverColor: "hover:text-black dark:hover:text-white", label: "GitHub" },
-    { url: "https://leetcode.com/u/Mukul_1608/", icon: SiLeetcode, hoverColor: "hover:text-amber-500", label: "LeetCode" },
-    { url: "https://www.linkedin.com/in/mukul-dixit-8b945227b/", icon: SiLinkedin, hoverColor: "hover:text-sky-600", label: "LinkedIn" },
-    { url: "https://drive.google.com/file/d/1D7b3u4VSSMieN9m3rQXXAJ82SuZQh6MS/view?usp=sharing", icon: SiFiles, hoverColor: "hover:text-red-500", label: "Resume" }
+  {
+    url: "https://github.com/MuKuL-DiXiT",
+    icon: SiGithub,
+    label: "GitHub profile",
+  },
+  {
+    url: "https://leetcode.com/u/Mukul_1608/",
+    icon: SiLeetcode,
+    label: "LeetCode profile",
+  },
+  {
+    url: "https://www.linkedin.com/in/mukul-dixit-8b945227b/",
+    icon: SiLinkedin,
+    label: "LinkedIn profile",
+  },
 ];
 
-const Home = memo(function Home({ darkMode }) {
-    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 640);
-    const [profileLoaded, setProfileLoaded] = useState(false);
+const currentRole = {
+  role: "Software Engineer",
+  company: "Mark My Ad (Remote)",
+  period: "Nov 2025 - Present",
+  productUrl: "https://samvados.com",
+  bullets: [
+    "Led SamvadOS, a multi-tenant SaaS in production, in an Agile team with REST APIs, JWT authentication and tenant isolation, deployed on AWS with Docker.",
+    "Built an LLM + RAG pipeline (Pinecone, LlamaIndex, LangSmith) that turns plain-language requirements into chatbot flows, and used Claude Code for AI-assisted development and debugging.",
+    "Cut average API latency by 37% (300 ms to 190 ms) across 10+ microservices by debugging and troubleshooting slow SQL and API paths, with tests gating changes to payment and profile code.",
+    "Built FastAPI services in Python for MLOps of computer vision models, exposing them through REST APIs for the product teams.",
+    "Built a CI/CD gate for automated bug fixes: one-click deploy only when all tests pass, with security guardrails on sensitive code.",
+  ],
+  stack: ["Python", "FastAPI", "Node.js", "LLM / RAG", "Pinecone", "AWS", "Docker", "CI/CD"],
+};
 
-    useEffect(() => {
-        const img = new Image();
-        img.src = "/photo.jpg";
-        img.onload = () => setProfileLoaded(true);
-    }, []);
+const EASE = [0.22, 1, 0.36, 1];
 
-    const homeRef = useRef(null);
-    const mainImageRef = useRef(null);
-    const textContentRef = useRef(null);
+const Home = memo(function Home() {
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const reducedMotion = useReducedMotion();
 
-    useEffect(() => {
-        const handleResize = () => {
-            setIsSmallScreen(window.innerWidth < 640);
-        };
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+  const leftColumnVariants = {
+    hidden: reducedMotion
+      ? { opacity: 1, x: 0, y: 0 }
+      : { opacity: 0, x: -140, y: 110 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      transition: reducedMotion
+        ? { duration: 0 }
+        : {
+            duration: 1.15,
+            ease: EASE,
+            staggerChildren: 0.1,
+            delayChildren: 0.08,
+          },
+    },
+  };
 
-    useEffect(() => {
-        const runAnimations = () => {
-            const home = homeRef.current;
-            const mainImg = mainImageRef.current;
-            const text = textContentRef.current;
+  const photoVariants = {
+    hidden: reducedMotion
+      ? { opacity: 1, x: 0, y: 0, scale: 1 }
+      : { opacity: 0, x: 140, y: -110, scale: 0.85 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      transition: reducedMotion ? { duration: 0 } : { duration: 1.2, ease: EASE },
+    },
+  };
 
-            // Only proceed if all refs are available
-            if (!home || !mainImg || !text) {
-                console.log("Refs not ready, skipping GSAP animations.");
-                return;
-            }
+  const itemVariants = {
+    hidden: reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: reducedMotion ? { duration: 0 } : { duration: 0.7, ease: EASE },
+    },
+  };
 
-            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  const roleCardVariants = {
+    hidden: reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: reducedMotion
+        ? { duration: 0 }
+        : { duration: 1.05, delay: 0.3, ease: EASE },
+    },
+  };
 
-            tl.from(home, { opacity: 0, y: 40, duration: 1.2, delay: 0.4 });
+  return (
+    <section
+      id="home"
+      className="relative w-full min-h-[84vh] flex items-center pt-28 pb-16 sm:pt-32 sm:pb-24 overflow-hidden"
+    >
+      <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col-reverse md:flex-row items-center md:items-center justify-center md:justify-between gap-6 md:gap-8">
+          {/* Left column: Enters from bottom-left */}
+          <motion.div
+            variants={leftColumnVariants}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col items-center md:items-start text-center md:text-left max-w-xl gap-5"
+          >
+            <motion.p
+              variants={itemVariants}
+              className="font-mono text-xs sm:text-sm uppercase tracking-widest text-[var(--accent)]"
+            >
+              Backend / Full-Stack Developer
+            </motion.p>
 
-            tl.from(mainImg, {
-                scale: 0.95,
-                opacity: 0,
-                duration: 1.2
-            }, "-=1.0");
+            <motion.h1
+              variants={itemVariants}
+              className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--text)]"
+            >
+              Mukul Dixit
+            </motion.h1>
 
-            const children = Array.from(text.children || []);
-            if (children.length > 0) {
-                tl.from(children, {
-                    opacity: 0,
-                    y: 15,
-                    duration: 1.0,
-                    stagger: 0.15
-                }, "-=0.9");
-            }
+            <motion.p
+              variants={itemVariants}
+              className="text-base sm:text-lg leading-relaxed text-[var(--muted)] max-w-lg"
+            >
+              I build backend systems for SaaS products using Node.js and MongoDB.
+            </motion.p>
 
-            const expAnim = gsap.from(".experience-card", {
-                opacity: 0,
-                y: 30,
-                duration: 1.2,
-                scrollTrigger: {
-                    trigger: ".experience-container",
-                    start: "top 95%",
-                    toggleActions: "play none none reverse",
-                }
-            });
+            {/* Primary actions */}
+            <motion.div
+              variants={itemVariants}
+              className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1"
+            >
+              <a
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--accent)] text-white text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <FileText size={16} aria-hidden="true" />
+                <span>Resume</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
 
-            return () => {
-                tl.kill();
-                expAnim?.scrollTrigger?.kill();
-            };
-        };
+              <a
+                href="#contacts"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+              >
+                <Mail size={16} aria-hidden="true" />
+                <span>Contact</span>
+              </a>
+            </motion.div>
 
-        // Delay GSAP until full paint, but ensure the component renders first
-        const raf = requestAnimationFrame(() => setTimeout(runAnimations, 50));
-        return () => cancelAnimationFrame(raf);
-    }, []);
-
-    return (
-        <div
-            ref={homeRef}
-            className={`w-full flex flex-col items-center mt-6 md:mt-12 mb-4 px-4 sm:px-8 md:px-12 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}
-        >
-            {/* Main Landing Area */}
-            <div className="w-full max-w-4xl flex flex-col-reverse md:flex-row items-center md:items-start justify-between gap-8 md:gap-16">
-                {/* Details Column */}
-                <div ref={textContentRef} className="flex flex-col gap-6 max-w-xl break-words text-center md:text-left">
-                    <div className={`font-semibold mt-6 sm:mt-10 text-4xl sm:text-6xl tracking-tight bg-clip-text text-transparent bg-gradient-to-b ${
-                        darkMode ? "from-white/40 to-white" : "from-slate-950/20 to-slate-950"
-                    }`}>
-                        Mukul Dixit
-                    </div>
-
-                    {/* Social/Link Icons Row */}
-                    <div className="social-icons-container flex flex-row items-center justify-center md:justify-start gap-5 mt-2">
-                        {socialLinks.map((link) => {
-                            const Icon = link.icon;
-                            return (
-                                <a
-                                    key={link.label}
-                                    href={link.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={`social-icon w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
-                                        darkMode 
-                                            ? "bg-slate-900/40 border-white/5 text-slate-400 hover:bg-slate-800 hover:text-white" 
-                                            : "bg-slate-50 border-slate-200 text-slate-650 hover:bg-slate-100 hover:text-slate-950"
-                                    } ${link.hoverColor}`}
-                                    aria-label={link.label}
-                                >
-                                    <Icon className="w-5 h-5 transition-all duration-500 hover-glow" />
-                                </a>
-                            );
-                        })}
-                    </div>
-
-                    <div className={`text-sm leading-relaxed font-medium ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                        Learning by Building. Growing through Every Failure. <br />
-                        Every project teaches me something new. Every bug tests my patience. Every late-night debug session pushes me one step closer. I’m not there yet — but I’m showing up, leveling up, and moving forward every single day.
-                    </div>
-                </div>
-
-                {/* Profile Image */}
-                <div
-                    ref={mainImageRef}
-                    className={`relative profile_image h-48 w-48 sm:h-64 sm:w-64 border-8 shrink-0 transition-colors duration-500 rounded-full shadow-xl ${
-                        darkMode ? "border-white/80 shadow-indigo-950/20" : "border-black/80 shadow-slate-200/20"
-                    } ${!profileLoaded ? (darkMode ? 'dark-shimmer-skeleton' : 'shimmer-skeleton') : ''}`}
-                    style={profileLoaded ? { backgroundImage: 'url(/photo.jpg)' } : { backgroundImage: 'none' }}
-                />
-            </div>
-
-            {/* Experience Section */}
-            <div className="experience-container w-full max-w-4xl mt-12 px-4 md:px-0 z-10">
-                <div className="flex items-center gap-3 mb-6  rounded-full ">
-                    <Briefcase className={`w-5 h-5 ${darkMode ? 'text-indigo-400' : 'text-indigo-655'}`} />
-                    <h3 className={`text-xl font-bold font-marker tracking-wide ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                        Experience
-                    </h3>
-                    <div className={`h-[1px] flex-grow ${darkMode ? 'bg-white/10' : 'bg-slate-200'}`} />
-                </div>
-
-                <div
-                    className={`experience-card border transition-all duration-500 rounded-3xl p-6 md:p-8 backdrop-blur-md shadow-xl hover:-translate-y-1 hover:shadow-2xl
-                        ${darkMode
-                            ? 'bg-white/10 hover:bg-white/20 border-white/5 text-slate-100 hover:border-indigo-500/30'
-                            : 'bg-black/10 hover:bg-black/20 border-slate-200/80 text-slate-900 hover:border-indigo-500/20'
-                        }`}
+            {/* Social links */}
+            <motion.div
+              variants={itemVariants}
+              className="flex items-center gap-3 pt-2"
+            >
+              {socialLinks.map(({ url, icon: Icon, label }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-10 h-10 flex items-center justify-center rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all duration-200 hover:-translate-y-0.5"
                 >
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {/* Company Details */}
-                        <div className="flex flex-col gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                Feb 2026 - Present
-                            </span>
-                            <h4 className="text-xl font-bold tracking-tight">
-                                Full Stack Developer Intern
-                            </h4>
-                            <div className="flex items-center gap-2 mt-1">
-                                <span className={`text-base font-semibold ${darkMode ? 'text-indigo-400' : 'text-indigo-655'}`}>
-                                    Mark My Ad
-                                </span>
-                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border
-                                    ${darkMode ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20' : 'bg-indigo-50 text-indigo-750 border-indigo-150'}`}>
-                                    Active
-                                </span>
-                            </div>
-                        </div>
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                </a>
+              ))}
+            </motion.div>
+          </motion.div>
 
-                        {/* Achievements */}
-                        <div className="md:col-span-2 flex flex-col gap-4">
-                            <ul className={`list-none flex flex-col gap-3 text-sm leading-relaxed ${darkMode ? 'text-slate-350' : 'text-slate-650'}`}>
-                                <li className="flex items-start gap-2.5">
-                                    <span className={`inline-block w-1.5 h-1.5 rounded-full mt-2 shrink-0 ${darkMode ? 'bg-indigo-400' : 'bg-indigo-600'}`} />
-                                    <span>Designed and developed a customizable website chat bubble widget, shipped as a scalable SaaS product.</span>
-                                </li>
-                                <li className="flex items-start gap-2.5">
-                                    <span className={`inline-block w-1.5 h-1.5 rounded-full mt-2 shrink-0 ${darkMode ? 'bg-indigo-400' : 'bg-indigo-600'}`} />
-                                    <span>Engineered robust communication integrations utilizing webhooks and Meta Cloud APIs.</span>
-                                </li>
-                                <li className="flex items-start gap-2.5">
-                                    <span className={`inline-block w-1.5 h-1.5 rounded-full mt-2 shrink-0 ${darkMode ? 'bg-indigo-400' : 'bg-indigo-600'}`} />
-                                    <span>Curated image datasets on Roboflow and trained machine learning computer vision models for automated pothole detection.</span>
-                                </li>
-                            </ul>
-
-                            {/* Tech Stack Badges */}
-                            <div className="flex flex-wrap gap-2 mt-2">
-                                {["SaaS", "Webhooks", "Meta Cloud API", "Roboflow", "Machine Learning", "Computer Vision", "Full Stack"].map((tech) => (
-                                    <span
-                                        key={tech}
-                                        className={`text-[10px] px-3 py-1 rounded-full font-semibold transition-all duration-300 hover:scale-105 border
-                                            ${darkMode
-                                                ? 'bg-white/5 text-slate-300 border-white/5 hover:bg-white/10'
-                                                : 'bg-slate-100 text-slate-650 border-slate-200 hover:bg-slate-200'
-                                            }`}
-                                    >
-                                        {tech}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+          {/* Right column: Photo enters from top-right */}
+          <motion.div
+            variants={photoVariants}
+            initial="hidden"
+            animate="visible"
+            className="shrink-0"
+          >
+            <div
+              className={`relative profile_image h-48 w-48 sm:h-64 sm:w-64 border-8 border-[var(--text)]/80 dark:border-[#F03F13]/20 rounded-full shrink-0 overflow-hidden transition-colors duration-500 ${
+                !imgLoaded ? "shimmer-skeleton dark:dark-shimmer-skeleton" : ""
+              }`}
+            >
+              <img
+                src="/hero-avatar.jpg"
+                alt="Mukul Dixit"
+                loading="eager"
+                onLoad={() => setImgLoaded(true)}
+                className={`w-full h-full object-cover object-top scale-110 transition-opacity duration-300 ${
+                  imgLoaded ? "opacity-100" : "opacity-0"
+                }`}
+              />
             </div>
+          </motion.div>
         </div>
-    );
+
+        {/* Current Role Card (in Hero, not labeled Experience) */}
+        <motion.div
+          variants={roleCardVariants}
+          initial="hidden"
+          animate="visible"
+          className="blueprint-card mt-10 sm:mt-12 rounded-[var(--radius-lg)] bg-[var(--surface)] border border-[var(--border)] p-5 sm:p-6 transition-colors duration-200 hover:border-[var(--accent)]/60"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[var(--border)]">
+            <div className="flex items-center gap-2.5">
+              <Terminal size={16} className="text-[var(--accent)] shrink-0" aria-hidden="true" />
+              <div>
+                <h2 className="text-base sm:text-lg font-semibold text-[var(--text)]">
+                  {currentRole.role}
+                </h2>
+                <p className="text-xs sm:text-sm font-medium text-[var(--accent)]">
+                  {currentRole.company}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+              <a
+                href={currentRole.productUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg)] text-[var(--text)] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-200"
+              >
+                <span>samvados.com</span>
+                <ArrowUpRight size={11} aria-hidden="true" />
+              </a>
+              <span className="font-mono text-xs text-[var(--muted)]">
+                {currentRole.period}
+              </span>
+              <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25">
+                Active
+              </span>
+            </div>
+          </div>
+
+          <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm leading-relaxed text-[var(--muted)]">
+            {currentRole.bullets.map((bullet, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-2 shrink-0"
+                />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-[var(--border)]">
+            {currentRole.stack.map((tech) => (
+              <span
+                key={tech}
+                className="font-mono text-[11px] px-2.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg)] border border-[var(--border)] text-[var(--muted)]"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
 });
 
 export default Home;
